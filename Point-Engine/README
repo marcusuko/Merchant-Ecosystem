@@ -1,0 +1,152 @@
+# Loyalty Points Token Smart Contract
+
+A fungible token smart contract built on Stacks blockchain for managing customer loyalty rewards programs.
+
+## Overview
+The Loyalty Points Token contract enables businesses to issue, manage, and redeem loyalty points to their customers. It provides a complete loyalty rewards system with merchant management, point issuance, transfers, and redemption tracking.
+
+## Features
+- **Fungible Token**: Standard SIP-010 compatible loyalty points token
+- **Merchant Management**: Register, activate, and deactivate merchants
+- **Point Issuance**: Merchants can issue points to customers
+- **Point Transfer**: Customers can transfer points to each other
+- **Point Redemption**: Customers can redeem points at registered merchants
+- **Redemption History**: Track all redemption transactions
+- **Promotional Points**: Contract owner can mint promotional points
+- **Point Burning**: Users can burn their own points
+
+## Token Details
+
+- **Name**: Loyalty Points
+- **Symbol**: LOYAL
+- **Decimals**: 6
+
+## Contract Functions
+### Read-Only Functions
+
+#### `get-name`
+Returns the token name.
+```clarity
+(get-name)
+```
+
+#### `get-symbol`
+Returns the token symbol.
+```clarity
+(get-symbol)
+```
+
+#### `get-decimals`
+Returns the number of decimals for the token.
+```clarity
+(get-decimals)
+```
+
+#### `get-balance`
+Returns the token balance for a given account.
+```clarity
+(get-balance (account principal))
+```
+
+#### `get-total-supply`
+Returns the total supply of loyalty points in circulation.
+```clarity
+(get-total-supply)
+```
+
+#### `get-merchant-info`
+Returns merchant information including name, active status, points issued, and points redeemed.
+```clarity
+(get-merchant-info (merchant principal))
+```
+
+#### `get-redemption`
+Returns redemption details for a specific user transaction.
+```clarity
+(get-redemption (user principal) (nonce uint))
+```
+
+#### `get-user-nonce`
+Returns the current nonce (transaction count) for a user.
+```clarity
+(get-user-nonce (user principal))
+```
+
+### Public Functions
+
+#### `register-merchant`
+Registers a new merchant (owner only).
+```clarity
+(register-merchant (merchant principal) (name (string-ascii 50)))
+```
+- **Permissions**: Contract owner only
+- **Validations**: Valid principal, non-empty name, merchant doesn't already exist
+
+#### `deactivate-merchant`
+Deactivates a registered merchant (owner only).
+```clarity
+(deactivate-merchant (merchant principal))
+```
+- **Permissions**: Contract owner only
+- **Validations**: Valid principal, merchant exists
+
+#### `activate-merchant`
+Activates a deactivated merchant (owner only).
+```clarity
+(activate-merchant (merchant principal))
+```
+- **Permissions**: Contract owner only
+- **Validations**: Valid principal, merchant exists
+
+#### `issue-points`
+Issues loyalty points to a customer (merchants only).
+```clarity
+(issue-points (recipient principal) (amount uint))
+```
+- **Permissions**: Registered active merchants only
+- **Validations**: Valid recipient, positive amount, merchant is active
+
+#### `transfer`
+Transfers points between users.
+```clarity
+(transfer (amount uint) (sender principal) (recipient principal) (memo (optional (buff 34))))
+```
+- **Permissions**: Sender must be tx-sender
+- **Validations**: Valid recipient, positive amount, sender is caller
+
+#### `redeem-points`
+Redeems points at a merchant.
+```clarity
+(redeem-points (merchant principal) (amount uint))
+```
+- **Validations**: Valid merchant, positive amount, merchant is active, sufficient balance
+- **Returns**: Redemption nonce for tracking
+
+#### `burn`
+Burns (destroys) points from the caller's balance.
+```clarity
+(burn (amount uint))
+```
+- **Validations**: Positive amount, sufficient balance
+
+#### `mint-promotional-points`
+Mints promotional points to a recipient (owner only).
+```clarity
+(mint-promotional-points (recipient principal) (amount uint))
+```
+- **Permissions**: Contract owner only
+- **Validations**: Valid recipient, positive amount
+
+## Error Codes
+
+| Code | Name | Description |
+|------|------|-------------|
+| u100 | err-owner-only | Action requires contract owner permissions |
+| u101 | err-not-authorized | Caller is not authorized for this action |
+| u102 | err-insufficient-balance | Insufficient token balance |
+| u103 | err-invalid-amount | Invalid amount (must be > 0) |
+| u104 | err-merchant-not-found | Merchant does not exist |
+| u105 | err-merchant-exists | Merchant already registered |
+| u106 | err-merchant-inactive | Merchant is not active |
+| u107 | err-invalid-principal | Invalid principal address |
+| u108 | err-invalid-name | Invalid merchant name (empty string) |
